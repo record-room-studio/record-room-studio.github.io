@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="세 가지 무드를 고르고 오리지널 루프를 들어 보는 인터랙티브 턴테이블.">
+<title>오늘의 무드, 한 장 · Record Room</title>
+<style>
+:root{color-scheme:dark;--accent:#ffcdb3;--a:#ff805f;--b:#6d3cbb;--glow:#6a365e;--ink:#fff5e9;--muted:#c8b8c5;--line:#ffffff25;--base:#19131e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 68% 24%,var(--glow),transparent 63%),var(--base);color:var(--ink);font-family:system-ui,sans-serif;word-break:keep-all;min-height:100vh;transition:background .5s}body[data-track=rain]{--accent:#bfe4ff;--a:#83b6ea;--b:#253c86;--glow:#27466a;--base:#121929}body[data-track=sun]{--accent:#ffe2a7;--a:#ffd681;--b:#bc5b38;--glow:#694327;--base:#251b16}
+.wrap{width:min(1260px,calc(100% - 96px));margin:auto}header{height:77px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}.wordmark,.kicker,.deck-brand,.genre{font-family:ui-monospace,monospace;letter-spacing:.16em;font-size:.8rem;font-weight:750}.wordmark{display:flex;align-items:center;gap:10px}.mark{display:inline-grid;place-items:center;width:27px;height:27px;border:1px solid currentColor;border-radius:50%;color:var(--accent)}header a,footer{color:var(--muted);font-size:.88rem}header a{text-decoration:none}
+main{padding:40px 0}.hero{display:grid;grid-template-columns:.82fr 1.18fr;gap:clamp(30px,6vw,98px);align-items:center}.kicker{color:var(--accent);margin:0 0 17px}h1{font-size:clamp(3.6rem,6.6vw,7rem);line-height:.99;letter-spacing:-.105em;margin:0;font-weight:850}h1 span{display:block;color:var(--accent)}.intro{font-size:1rem;line-height:1.8;color:var(--muted);margin:22px 0;max-width:34ch}.now{display:flex;gap:12px;align-items:center;margin:23px 0 16px}.signal{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px var(--accent)}.genre{color:var(--accent);font-size:.72rem}.now strong{display:block;margin-top:3px;font-size:1.15rem}.play-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}#play{border:0;border-radius:999px;background:var(--accent);color:#211321;font-weight:800;min-width:125px;padding:13px 18px}.volume{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.85rem}.volume input{width:85px;accent-color:var(--accent)}#status{font-size:.82rem;color:var(--muted);margin:10px 0 0;min-height:1.3em}
+.stage{position:relative;perspective:950px;padding:15px 0 19px;isolation:isolate}.stage::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--a);opacity:.12;filter:blur(62px);z-index:-1}.deck{position:relative;aspect-ratio:1.42;border-radius:18px;transform:rotateX(13deg) rotateZ(-5deg);background:repeating-linear-gradient(112deg,#ffffff04 0 1px,transparent 1px 5px),linear-gradient(135deg,#6b4d48,#30232d 57%,#171219);border:1px solid #cbb2a867;box-shadow:0 13px 0 #211820,0 15px 0 #76524c,0 32px 45px #090509e1,inset 0 2px 5px #ffffff35;overflow:hidden}.deck-brand{position:absolute;left:5%;top:7%;color:#eccec6;letter-spacing:.22em;font-size:clamp(.5rem,1vw,.8rem)}.platter,.vinyl{border-radius:50%;position:absolute;width:61%;aspect-ratio:1;top:12%;left:9%}.platter{background:#312935;border:4px solid #a1918d;box-shadow:0 7px 13px #09060a}.vinyl{transform-style:preserve-3d}.vinyl.swap{animation:load .48s ease-out both}.disc{height:100%;border-radius:50%;display:grid;place-items:center;position:relative;background:repeating-radial-gradient(circle,#ffffff00 0 3px,#ffffff19 4px,#00000040 5px),conic-gradient(from 12deg,#291a30,#0d0b10 16%,#543849 28%,#16131a 42%,#0d0b10 62%,#50354c 80%,#291a30);border:2px solid #1b101a;box-shadow:inset 0 0 24px #09070c;animation:spin 3.1s linear infinite paused}.playing .disc{animation-play-state:running}.label{width:39%;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;background:repeating-radial-gradient(circle at 60% 35%,#ffffff17 0 1px,transparent 1px 8px),linear-gradient(135deg,var(--a),var(--b));border:2px solid #edd4c766;color:#fff8ee;font-size:clamp(.48rem,1.2vw,.8rem);font-weight:780;text-shadow:0 1px 3px #20131c;line-height:1.1}.label::after{content:"";display:block;margin:6px auto 0;width:6px;height:6px;background:#2b2027;border-radius:50%}.arm{position:absolute;top:19%;left:78%;width:6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#efd3cd 0 15%,#796a72 19% 43%,#2a2229 47% 63%,#9a8789 68% 74%,#403039 77%);box-shadow:2px 5px 8px #120b14;z-index:3}.wand{position:absolute;left:50%;top:50%;width:clamp(4px,1.1vw,9px);height:700%;border-radius:7px;background:linear-gradient(90deg,#483841,#f1d8cf 43%,#946d6a 77%,#493941);transform-origin:50% 0;transform:rotate(1deg);transition:transform .46s cubic-bezier(.2,.65,.28,1);box-shadow:4px 2px 5px #120b145e}.wand::after{content:"";position:absolute;left:-55%;bottom:-5%;width:210%;height:12%;background:linear-gradient(130deg,#3d2835,#15101a);border:1px solid #bb9591;border-radius:3px}.playing .wand{transform:rotate(36deg)}.lamp{position:absolute;right:6%;bottom:9%;height:7px;width:29px;border-radius:9px;background:#110d14;border:1px solid #ffffff20}.playing .lamp{background:var(--accent);box-shadow:0 0 14px var(--a),0 0 29px var(--a)}.beat .lamp{box-shadow:0 0 20px var(--accent),0 0 45px var(--a)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes load{from{opacity:.1;transform:translate3d(9%,-8%,70px) rotateZ(18deg) scale(.93)}to{opacity:1;transform:translate3d(0,0,0)}}
+.lowered .wand{transform:rotate(36deg)}
+.shelf{margin-top:38px;border-top:1px solid var(--line);padding-top:21px}.shelf h2{margin:0 0 14px;font-size:1.04rem}.records{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.record{display:flex;align-items:center;gap:13px;text-align:left;background:#180f2070;color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:87px;padding:10px 13px}.record:hover,.record[aria-pressed=true]{border-color:var(--accent);background:#ffffff12}.cover{flex:0 0 55px;aspect-ratio:1;border-radius:5px;box-shadow:2px 5px 8px #100b1499}.rain .cover{background:repeating-linear-gradient(115deg,transparent 0 7px,#bce4ff56 8px,transparent 9px 14px),linear-gradient(140deg,#7e9fd5,#202c60)}.night .cover{background:repeating-linear-gradient(0deg,transparent 0 5px,#f9b8ed5b 6px,transparent 8px),radial-gradient(circle at 56% 40%,#ffc09e 0 23%,transparent 24%),linear-gradient(145deg,#6e3cb1,#401c56 60%,#df626b)}.sun .cover{background:repeating-linear-gradient(55deg,transparent 0 9px,#a7573845 10px,transparent 12px 19px),radial-gradient(circle at 68% 22%,#fff1bc,#e39a65 56%,#a95342)}.record strong,.record small{display:block}.record small{color:var(--muted);margin-top:4px;font-size:.81rem}footer{border-top:1px solid var(--line);padding:16px 0 24px}
+@media(max-width:850px){.wrap{width:calc(100% - 36px)}.hero{grid-template-columns:1fr;gap:22px}main{padding-top:30px}.stage{width:min(100%,620px);margin:auto}.intro{max-width:42ch}.shelf{margin-top:20px}header{height:61px}h1 span{display:inline}}@media(max-width:530px){h1{font-size:clamp(2.8rem,11vw,4rem)}.records{grid-template-columns:1fr}.record{min-height:66px}.cover{flex-basis:44px}.deck{border-radius:11px}.stage{padding-left:7px;padding-right:7px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.disc,.vinyl.swap{animation:none!important}}
+/* The artwork crossfades independently of the record and its tonearm. */
+.stage{padding:54px 7% 42px;margin:0;width:100%}
+.artwork{position:absolute;inset:0;overflow:hidden;z-index:-1;border-radius:19px;border:1px solid #efd3cd40;background:#211729;box-shadow:0 20px 65px #100a1866}
+.artwork::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 58% 28%,transparent 35%,#090710aa 100%);pointer-events:none}
+.scene{position:absolute;inset:0;opacity:0;transform:scale(1.045);transition:opacity .72s ease,transform 1.25s cubic-bezier(.2,.7,.3,1);overflow:hidden}
+[data-track=rain] .scene-rain,[data-track=night] .scene-night,[data-track=sun] .scene-sun{opacity:1;transform:scale(1)}
+.scene-rain{background:radial-gradient(ellipse at 72% 40%,#92b9d1 0%,#52799b 36%,#1a293e 81%)}
+.rain-city{position:absolute;inset:20% -8% 0;background:
+  radial-gradient(ellipse at 11% 64%,#ffd0a8 0 1.6%,transparent 3.4%),
+  radial-gradient(ellipse at 24% 55%,#62d5ee 0 1.5%,transparent 3.5%),
+  radial-gradient(ellipse at 74% 53%,#ffe5bc 0 1.7%,transparent 4%),
+  radial-gradient(ellipse at 86% 39%,#efaab1 0 1.4%,transparent 3%),
+  repeating-linear-gradient(90deg,#233751 0 5.4%,#28435b 5.6% 9%,#334f67 9.3% 13%);clip-path:polygon(0 42%,7% 42%,7% 29%,12% 29%,12% 47%,20% 47%,20% 23%,26% 23%,26% 36%,31% 36%,31% 11%,38% 11%,38% 40%,49% 40%,49% 24%,55% 24%,55% 39%,61% 39%,61% 16%,67% 16%,67% 35%,73% 35%,73% 25%,80% 25%,80% 35%,85% 35%,85% 9%,91% 9%,91% 33%,100% 33%,100% 100%,0 100%);filter:blur(4px)}
+.rain-glass{position:absolute;inset:-35%;background:repeating-linear-gradient(108deg,transparent 0 54px,#d6eeff36 55px,transparent 57px 82px),repeating-linear-gradient(108deg,transparent 0 24px,#d6eeff21 26px,transparent 28px 48px);mask-image:radial-gradient(ellipse,#000 31%,transparent 74%);animation:rainfall 4s linear infinite paused}
+.rain-frame{position:absolute;inset:0;background:linear-gradient(90deg,transparent 16%,#142034cf 16.4% 17.5%,#b4d4e347 17.8%,transparent 18.3% 81%,#142034cc 81.4% 82.5%,transparent 83%),linear-gradient(0deg,#101b29 0 6%,transparent 7%)}
+.scene-night{background:linear-gradient(180deg,#201438,#553267 49%,#e67980 72%,#332040 74%,#130f24)}
+.night-sun{position:absolute;width:27%;aspect-ratio:1;top:8%;right:13%;border-radius:50%;background:linear-gradient(#ffda9f,#f4869a 65%,#c75396);mask-image:repeating-linear-gradient(#000 0 8%,transparent 8.5% 10%);box-shadow:0 0 65px #ff9b9a;opacity:.92}
+.night-city{position:absolute;inset:36% 0 21%;background:repeating-linear-gradient(90deg,#2a1a3d 0 6%,#3d2554 6% 9%);clip-path:polygon(0 21%,8% 21%,8% 45%,14% 45%,14% 11%,20% 11%,20% 60%,25% 60%,25% 31%,34% 31%,34% 74%,42% 74%,42% 54%,50% 54%,50% 70%,57% 70%,57% 44%,65% 44%,65% 62%,73% 62%,73% 30%,80% 30%,80% 51%,88% 51%,88% 12%,94% 12%,94% 30%,100% 30%,100% 100%,0 100%)}
+.night-road{position:absolute;inset:50% -20% -24%;transform:perspective(160px) rotateX(56deg);transform-origin:50% 0;background:repeating-linear-gradient(0deg,#f49ace 0 2px,transparent 3px 34px),repeating-linear-gradient(90deg,#e78ac2a8 0 2px,transparent 3px 67px);mask-image:linear-gradient(transparent,#000 33%,#000 81%,transparent);opacity:.54;animation:road 1.35s linear infinite paused}
+.night-haze{position:absolute;inset:0;background:radial-gradient(ellipse at 80% 69%,#ffb3c0a3,transparent 49%);opacity:.45;transition:opacity .14s}
+.beat .night-haze{opacity:.9}
+.scene-sun{background:radial-gradient(ellipse at 27% 12%,#ffe2a8,#d99667 60%,#9e5944 100%)}
+.sun-window{position:absolute;inset:0;background:linear-gradient(109deg,#fce5b946 0 25%,transparent 25.3% 29%,#fff1bf55 29.4% 56%,transparent 56.7%),linear-gradient(8deg,#ad644d 0 12%,transparent 12.4% 55%,#b27457a8 55.4% 57%,transparent 57.5%);opacity:.95}
+.sun-light{position:absolute;inset:-20%;background:repeating-linear-gradient(109deg,transparent 0 10%,#fff0b745 10.5% 18%,transparent 18.7% 24%);filter:blur(3px);animation:sunbeam 12s ease-in-out infinite alternate paused}
+.sun-leaves{position:absolute;inset:-18% -10% auto auto;width:54%;height:66%;background:radial-gradient(ellipse 14% 32% at 22% 16%,#754b38ab 91%,transparent),radial-gradient(ellipse 14% 29% at 54% 24%,#7143319c 91%,transparent),radial-gradient(ellipse 11% 32% at 76% 50%,#704b3599 91%,transparent),radial-gradient(ellipse 9% 25% at 38% 57%,#754b389c 91%,transparent),radial-gradient(ellipse 12% 25% at 68% 79%,#7b4b37a8 91%,transparent);transform-origin:90% 0;transform:rotate(-19deg);filter:blur(7px);animation:leaves 8s ease-in-out infinite alternate paused}
+.playing[data-track=rain] .rain-glass,.playing[data-track=night] .night-road,.playing[data-track=sun] :is(.sun-light,.sun-leaves){animation-play-state:running}
+.deck{background:repeating-linear-gradient(112deg,#ffffff05 0 1px,transparent 1px 5px),linear-gradient(137deg,#64545f,#302633 54%,#19141e)}
+[data-track=rain] .deck{background:repeating-linear-gradient(112deg,#ffffff06 0 1px,transparent 1px 5px),linear-gradient(137deg,#617485,#2c3a4c 54%,#161e33)}
+[data-track=sun] .deck{background:repeating-linear-gradient(112deg,#ffffff06 0 1px,transparent 1px 5px),linear-gradient(137deg,#a27b5d,#77513f 54%,#332320)}
+@keyframes rainfall{to{transform:translate(-46px,138px)}}
+@keyframes road{to{background-position:0 34px,0 0}}
+@keyframes sunbeam{to{transform:translateX(12%) rotate(-5deg);opacity:.65}}
+@keyframes leaves{to{transform:rotate(-11deg) translate(-6%,5%)}}
+@media(max-width:850px){.stage{padding:38px 7% 32px;margin:auto;width:min(100%,640px)}}
+@media(max-width:530px){.stage{padding:27px 7% 26px}.artwork{border-radius:12px}}
+@media(prefers-reduced-motion:reduce){.scene,.scene *{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-track="night">
+<div class="wrap">
+<header><div class="wordmark"><span class="mark" aria-hidden="true">◎</span> RECORD ROOM</div><a href="#collection">레코드 고르기</a></header>
+<main>
+<section class="hero" aria-labelledby="title">
+<div>
+  <p class="kicker">인터랙티브 리스닝 룸</p>
+  <h1 id="title">오늘의 무드, <span>한 장</span></h1>
+  <p class="intro">지금 기분에 맞는 레코드를 골라 보세요. 바늘이 내려가면 음악이 흐르고, 턴테이블의 색도 달라집니다.</p>
+  <div class="now"><span class="signal" aria-hidden="true"></span><div><div id="genre" class="genre">SYNTHWAVE · 104 BPM</div><strong id="track">한밤의 드라이브</strong></div></div>
+  <div class="play-row"><button id="play" type="button">▶ 재생</button><label class="volume" for="volume">음량 <input id="volume" type="range" min="0" max="100" value="65"></label></div>
+  <p id="status" role="status">재생을 누르면 음악이 시작됩니다.</p>
+</div>
+<div class="stage" role="img" aria-label="선택한 음반을 올려 놓고 재생 시 바늘을 내리는 입체 턴테이블">
+  <div class="artwork" aria-hidden="true">
+    <div class="scene scene-rain"><div class="rain-city"></div><div class="rain-glass"></div><div class="rain-frame"></div></div>
+    <div class="scene scene-night"><div class="night-sun"></div><div class="night-city"></div><div class="night-road"></div><div class="night-haze"></div></div>
+    <div class="scene scene-sun"><div class="sun-window"></div><div class="sun-light"></div><div class="sun-leaves"></div></div>
+  </div>
+  <div class="deck" aria-hidden="true"><div class="deck-brand">RECORD ROOM</div><div class="platter"></div><div id="vinyl" class="vinyl"><div class="disc"><div id="label" class="label">MIDNIGHT<br>DRIVE</div></div></div><div class="arm"><div class="wand"></div></div><div class="lamp"></div></div>
+</div>
+</section>
+<section id="collection" class="shelf" aria-labelledby="collection-title">
+  <h2 id="collection-title">레코드 컬렉션</h2>
+  <div class="records">
+    <button type="button" class="record rain" data-record="rain" aria-pressed="false"><span class="cover" aria-hidden="true"></span><span><strong>비 오는 오후</strong><small>LO-FI · 74 BPM</small></span></button>
+    <button type="button" class="record night" data-record="night" aria-pressed="true"><span class="cover" aria-hidden="true"></span><span><strong>한밤의 드라이브</strong><small>SYNTHWAVE · 104 BPM</small></span></button>
+    <button type="button" class="record sun" data-record="sun" aria-pressed="false"><span class="cover" aria-hidden="true"></span><span><strong>햇살 드는 방</strong><small>ACOUSTIC · 92 BPM</small></span></button>
+  </div>
+</section>
+</main>
+<footer>음악과 그래픽은 이 프로젝트를 위해 제작했습니다. 각 트랙은 짧은 연주가 반복됩니다.</footer>
+</div>
+<script>
+const el=id=>document.getElementById(id);
+const play=el('play'), volume=el('volume'), status=el('status'), vinyl=el('vinyl');
+const records=[...document.querySelectorAll('[data-record]')];
+const data={
+  rain:{name:'비 오는 오후',label:['RAINY','AFTERNOON'],genre:'LO-FI',bpm:74,roots:[45,41,48,43],chords:[[57,60,64,67],[57,60,64,65],[55,59,62,64],[55,59,62,65]],melody:[76,74,72,67,69,72,74,71]},
+  night:{name:'한밤의 드라이브',label:['MIDNIGHT','DRIVE'],genre:'SYNTHWAVE',bpm:104,roots:[40,36,43,38],chords:[[52,55,59,64],[52,55,60,64],[55,59,62,67],[54,57,62,66]],melody:[76,79,83,86,84,83,79,78]},
+  sun:{name:'햇살 드는 방',label:['SUNLIT','ROOM'],genre:'ACOUSTIC',bpm:92,roots:[48,43,45,41],chords:[[60,64,67,71],[59,62,67,69],[57,60,64,67],[57,60,65,69]],melody:[72,76,79,74,76,72,69,67]}
+};
+let selected='night', running=false, context, master, noise, channel, timer, cue, beatTimer, step=0, next=0, revision=0;
+let armCue;
+function initAudio(){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)throw Error('Web Audio unavailable');
+  context=new Audio();master=context.createGain();
+  const compressor=context.createDynamicsCompressor();
+  master.connect(compressor).connect(context.destination);
+  master.gain.value=Number(volume.value)/100*.55;
+  noise=context.createBuffer(1,context.sampleRate,context.sampleRate);
+  const samples=noise.getChannelData(0);
+  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+}
+function tone(t,n,d,level,shape,output=channel){
+  const osc=context.createOscillator(), gain=context.createGain();
+  osc.type=shape;osc.frequency.value=440*2**((n-69)/12);
+  gain.gain.setValueAtTime(.0001,t);
+  gain.gain.linearRampToValueAtTime(level,t+.009);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+d);
+  osc.connect(gain).connect(output);osc.start(t);osc.stop(t+d+.015);
+}
+function drum(t,kind,level){
+  const gain=context.createGain();gain.connect(channel);
+  gain.gain.setValueAtTime(level,t);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+(kind==='hat'?.06:.19));
+  if(kind==='kick'){
+    const osc=context.createOscillator();osc.frequency.setValueAtTime(110,t);osc.frequency.exponentialRampToValueAtTime(42,t+.115);
+    osc.connect(gain);osc.start(t);osc.stop(t+.21);return;
+  }
+  const src=context.createBufferSource(),filter=context.createBiquadFilter();
+  src.buffer=noise;filter.type='highpass';filter.frequency.value=kind==='hat'?6500:1150;
+  src.connect(filter).connect(gain);src.start(t);src.stop(t+.20);
+}
+function flourish(t){
+  clearTimeout(beatTimer);
+  beatTimer=setTimeout(()=>{
+    if(!running||selected!=='night')return;
+    document.body.classList.add('beat');
+    beatTimer=setTimeout(()=>document.body.classList.remove('beat'),100);
+  },Math.max(0,(t-context.currentTime)*1000));
+}
+function schedule(){
+  const song=data[selected], interval=30/song.bpm;
+  if(next<context.currentTime-.15)next=context.currentTime+.02;
+  while(next<context.currentTime+.10){
+    const pos=step%8, bar=Math.floor(step/8)%4, chord=song.chords[bar], root=song.roots[bar];
+    if(selected==='night'){
+      if(pos%2===0){drum(next,'kick',.62);flourish(next);}
+      if(pos===2||pos===6)drum(next,'snare',.16);
+      if(pos%2)drum(next,'hat',.07);
+      tone(next,root+(pos===3||pos===7?12:0),interval*.85,.20,'triangle');
+      tone(next,chord[pos%4]+12,interval*.85,.07,'triangle');
+      if(pos===0||pos===4)tone(next,song.melody[(bar*2+pos/4)%8],interval*1.8,.12,'sine');
+    }else if(selected==='rain'){
+      if(pos===0||pos===4)chord.forEach((n,i)=>tone(next+i*.025,n,interval*3.7,.075,'triangle'));
+      if(pos===0||pos===5){drum(next,'kick',.35);tone(next,root,interval*2,.15,'sine');}
+      if(pos===2||pos===6)drum(next,'snare',.10);
+      if(pos%2)drum(next,'hat',.034);
+      if(pos===3||pos===7)tone(next,song.melody[(bar*2+(pos===7?1:0))%8],.72,.12,'sine');
+    }else{
+      const note=pos===0||pos===4?root:chord[[0,0,1,2,1,3,2,1][pos]];
+      tone(next,note,.65,.19,'triangle');tone(next,note+12,.20,.037,'sine');
+      if(pos===2||pos===6)tone(next,song.melody[(bar*2+(pos===6?1:0))%8],.54,.105,'triangle');
+    }
+    step++;next+=interval;
+  }
+}
+function silence(){
+  revision++;clearInterval(timer);clearTimeout(cue);clearTimeout(armCue);clearTimeout(beatTimer);
+  if(channel){channel.disconnect();channel=null;}
+  document.body.classList.remove('playing','lowered','beat');running=false;
+}
+function setUI(message){
+  play.textContent=running?'Ⅱ 일시정지':'▶ 재생';
+  status.textContent=message;
+}
+async function start(loading=false){
+  const token=++revision;
+  running=true;setUI('바늘을 레코드에 올리고 있어요.');
+  try{
+    if(!context)initAudio();
+    await context.resume();
+    if(token!==revision)return;
+    const lowerArm=()=>document.body.classList.add('lowered');
+    if(loading)armCue=setTimeout(lowerArm,460);
+    else lowerArm();
+    cue=setTimeout(()=>{
+      if(token!==revision)return;
+      channel=context.createGain();channel.connect(master);
+      document.body.classList.add('playing');
+      next=context.currentTime+.03;schedule();timer=setInterval(schedule,25);
+      setUI(data[selected].name+' 재생 중 · 반복 재생');
+    },loading?920:460);
+  }catch{
+    if(token===revision){silence();setUI('이 브라우저에서 오디오를 시작할 수 없습니다. 다시 재생해 보세요.');}
+  }
+}
+play.addEventListener('click',()=>{
+  if(running){silence();setUI('일시정지 · 재생을 누르면 이어집니다.');}
+  else start();
+});
+volume.addEventListener('input',()=>{
+  if(master)master.gain.setTargetAtTime(Number(volume.value)/100*.55,context.currentTime,.03);
+});
+records.forEach(button=>button.addEventListener('click',()=>{
+  if(button.dataset.record===selected)return;
+  const wasPlaying=running;silence();step=0;selected=button.dataset.record;
+  const song=data[selected];document.body.dataset.track=selected;
+  el('genre').textContent=song.genre+' · '+song.bpm+' BPM';el('track').textContent=song.name;
+  el('label').replaceChildren(song.label[0],document.createElement('br'),song.label[1]);
+  records.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  vinyl.classList.remove('swap');void vinyl.offsetWidth;vinyl.classList.add('swap');
+  if(wasPlaying)start(true);else setUI(song.name+' 선택됨 · 재생을 눌러 보세요.');
+}));
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&running){silence();setUI('일시정지 · 재생을 누르면 이어집니다.');}
+});
+</script>
+</body>
+</html>
